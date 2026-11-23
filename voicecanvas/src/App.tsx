@@ -6,16 +6,27 @@ import Canvas from "./Components/Canvas";
 
 type RectangleShape = {
   id: string;
+  type: "rectangle";
   x: number;
   y: number;
   width: number;
   height: number;
 };
 
+type CircleShape = {
+  id: string;
+  type: "circle"
+  cx: number;
+  cy: number;
+  radius: number;
+}
+
+type Shape = RectangleShape | CircleShape;
+
 const App = () => {
   const [selectedTool, setSelectedTool] = useState("Select");
   const [isDrawing, setIsDrawing] = useState(false);
-  const [shapes, setShapes] = useState<RectangleShape[]>([]);
+  const [shapes, setShapes] = useState<Shape[]>([]);
 
   return (
     <div className="h-screen flex flex-col font-sans">
@@ -31,6 +42,7 @@ const App = () => {
           shapes={shapes}
           setIsDrawing={setIsDrawing}
           setShapes={setShapes}
+          selectedTool={selectedTool}
         />
       </div>
       <button
