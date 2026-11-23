@@ -1,10 +1,4 @@
-
-import {
-  useState,
-  type Dispatch,
-  type SetStateAction,
-  useEffect,
-} from "react";
+import { useState, type Dispatch, type SetStateAction, useEffect } from "react";
 
 type RectangleShape = {
   id: string;
@@ -23,7 +17,16 @@ type CircleShape = {
   radius: number;
 };
 
-type Shape = RectangleShape | CircleShape;
+type LineShape = {
+  id: string;
+  type: "line";
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+};
+
+type Shape = RectangleShape | CircleShape | LineShape;
 
 type CanvasProps = {
   shapes: Shape[];
@@ -41,7 +44,9 @@ const Canvas = ({
   selectedTool,
 }: CanvasProps) => {
   const [draft, setDraft] = useState<Shape | null>(null);
-  const [startPointLocal, setStartPointLocal] = useState<[number, number]>([0, 0]);
+  const [startPointLocal, setStartPointLocal] = useState<[number, number]>([
+    0, 0,
+  ]);
 
   useEffect(() => {
     if (!isDrawing) {
@@ -56,7 +61,11 @@ const Canvas = ({
         className="bg-white h-full w-full border-2 border-black rounded-lg"
         preserveAspectRatio="xMidYMid meet"
         onPointerDown={(event) => {
-          if (selectedTool !== "Rectangle" && selectedTool !== "Circle") {
+          if (
+            selectedTool !== "Rectangle" &&
+            selectedTool !== "Circle" &&
+            selectedTool !== "Line"
+          ) {
             return;
           }
 
@@ -103,6 +112,17 @@ const Canvas = ({
               radius: 0,
             });
           }
+
+          if (selectedTool === "Line") {
+            setDraft({
+              id: crypto.randomUUID(),
+              type: "line",
+              x1: x,
+              y1: y,
+              x2: x,
+              y2: y,
+            });
+          }
         }}
         onPointerUp={() => {
           if (!isDrawing) return;
@@ -114,6 +134,10 @@ const Canvas = ({
               }
             } else if (draft.type === "circle") {
               if (draft.radius > 2) {
+                setShapes((previousShapes) => [...previousShapes, draft]);
+              }
+            } else if (draft.type === "line") {
+              if (Math.hypot(draft.x2 - draft.x1, draft.y2 - draft.y1) > 2) {
                 setShapes((previousShapes) => [...previousShapes, draft]);
               }
             }
@@ -166,7 +190,7 @@ const Canvas = ({
               const cy = startY;
 
               const radius = Math.sqrt(
-                Math.pow(x - startX, 2) + Math.pow(y - startY, 2)
+                Math.pow(x - startX, 2) + Math.pow(y - startY, 2),
               );
 
               setDraft((current) => {
@@ -177,6 +201,16 @@ const Canvas = ({
                   cx,
                   cy,
                   radius,
+                };
+              });
+            } else if (draft.type === "line") {
+              setDraft((current) => {
+                if (!current || current.type !== "line") return current;
+
+                return {
+                  ...current,
+                  x2: x,
+                  y2: y,
                 };
               });
             }
@@ -214,6 +248,20 @@ const Canvas = ({
             );
           }
 
+          if (shape.type === "line") {
+            return (
+              <line
+                key={shape.id}
+                x1={shape.x1}
+                y1={shape.y1}
+                x2={shape.x2}
+                y2={shape.y2}
+                stroke="black"
+                strokeLinecap="round"
+              />
+            );
+          }
+
           return null;
         })}
 
@@ -237,6 +285,18 @@ const Canvas = ({
             r={draft.radius}
             stroke="blue"
             fill="none"
+          />
+        )}
+
+        {draft?.type === "line" && (
+          <line
+            key={draft.id}
+            x1={draft.x1}
+            y1={draft.y1}
+            x2={draft.x2}
+            y2={draft.y2}
+            stroke="blue"
+            strokeLinecap="round"
           />
         )}
       </svg>
