@@ -21,7 +21,16 @@ type CircleShape = {
   radius: number;
 }
 
-type Shape = RectangleShape | CircleShape;
+type LineShape = {
+  id: string;
+  type: "line";
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number
+}
+
+type Shape = RectangleShape | CircleShape | LineShape;
 
 const App = () => {
   const [selectedTool, setSelectedTool] = useState("Select");
