@@ -1,32 +1,6 @@
 import { useState, type Dispatch, type SetStateAction, useEffect } from "react";
+import type { Shape } from "../types/shapes";
 
-type RectangleShape = {
-  id: string;
-  type: "rectangle";
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
-
-type CircleShape = {
-  id: string;
-  type: "circle";
-  cx: number;
-  cy: number;
-  radius: number;
-};
-
-type LineShape = {
-  id: string;
-  type: "line";
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-};
-
-type Shape = RectangleShape | CircleShape | LineShape;
 
 type CanvasProps = {
   shapes: Shape[];
@@ -64,7 +38,8 @@ const Canvas = ({
           if (
             selectedTool !== "Rectangle" &&
             selectedTool !== "Circle" &&
-            selectedTool !== "Line"
+            selectedTool !== "Line" &&
+            selectedTool !== "Pencil"
           ) {
             return;
           }
@@ -123,6 +98,14 @@ const Canvas = ({
               y2: y,
             });
           }
+
+          if (selectedTool === "Pencil") {
+            setDraft({
+              id: crypto.randomUUID(),
+              type: "pencil",
+              points: [[x, y]],
+            });
+          }
         }}
         onPointerUp={() => {
           if (!isDrawing) return;
@@ -138,6 +121,10 @@ const Canvas = ({
               }
             } else if (draft.type === "line") {
               if (Math.hypot(draft.x2 - draft.x1, draft.y2 - draft.y1) > 2) {
+                setShapes((previousShapes) => [...previousShapes, draft]);
+              }
+            } else if (draft.type === "pencil") {
+              if (draft.points.length > 1) {
                 setShapes((previousShapes) => [...previousShapes, draft]);
               }
             }
@@ -213,6 +200,15 @@ const Canvas = ({
                   y2: y,
                 };
               });
+            } else if (draft.type === "pencil") {
+              setDraft((current) => {
+                if (!current || current.type !== "pencil") return current;
+
+                return {
+                  ...current,
+                  points: [...current.points, [x, y]],
+                };
+              });
             }
           }
         }}
@@ -262,6 +258,18 @@ const Canvas = ({
             );
           }
 
+          if (shape.type === "pencil") {
+            return (
+              <polyline
+                key={shape.id}
+                points={shape.points.map((point) => point.join(",")).join(" ")}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                stroke="black"
+                fill="none"
+              />
+            );
+          }
           return null;
         })}
 
@@ -298,6 +306,16 @@ const Canvas = ({
             stroke="blue"
             strokeLinecap="round"
           />
+        )}
+
+        {draft?.type === "pencil" && (
+          <polyline 
+          key={draft.id}
+          points={draft.points.map((point) => point.join(",")).join(" ")}
+          stroke="blue"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"/>
         )}
       </svg>
     </>

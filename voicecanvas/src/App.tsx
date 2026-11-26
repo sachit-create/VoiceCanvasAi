@@ -2,35 +2,7 @@ import { useState } from "react";
 import Header from "./Components/Header";
 import ToolBar from "./Components/Toolbar";
 import Canvas from "./Components/Canvas";
-
-
-type RectangleShape = {
-  id: string;
-  type: "rectangle";
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
-
-type CircleShape = {
-  id: string;
-  type: "circle"
-  cx: number;
-  cy: number;
-  radius: number;
-}
-
-type LineShape = {
-  id: string;
-  type: "line";
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number
-}
-
-type Shape = RectangleShape | CircleShape | LineShape;
+import type {Shape} from "./types/shapes"
 
 const App = () => {
   const [selectedTool, setSelectedTool] = useState("Select");
