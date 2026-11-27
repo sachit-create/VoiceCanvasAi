@@ -30,4 +30,9 @@ type PencilShape = {
     points: Array<[number,number]>;
 }
 
+
 export type Shape = RectangleShape | CircleShape | LineShape | PencilShape;
+
+export type SelectedShape = {
+  id: string;
+}

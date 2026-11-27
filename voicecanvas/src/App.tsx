@@ -3,11 +3,13 @@ import Header from "./Components/Header";
 import ToolBar from "./Components/Toolbar";
 import Canvas from "./Components/Canvas";
 import type {Shape} from "./types/shapes"
+import type { SelectedShape } from "./types/shapes";
 
 const App = () => {
   const [selectedTool, setSelectedTool] = useState("Select");
   const [isDrawing, setIsDrawing] = useState(false);
   const [shapes, setShapes] = useState<Shape[]>([]);
+  const [selectedShape, setSelectedShape] = useState<SelectedShape | null>(null);
 
   return (
     <div className="h-screen flex flex-col font-sans">
